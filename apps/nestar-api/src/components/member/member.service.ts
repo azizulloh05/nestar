@@ -15,22 +15,20 @@ export class MemberService {
 		) {}
 
 	public async signup(input: MemberInput): Promise<Member> {
-		//TODO Bcrypt
 		input.memberPassword = await this.authService.hashPassword(input.memberPassword);
-
 		try {
 			const result = await this.memberModel.create(input);
-			//TODO Authentication via TOKEN
+			result.accessToken = await this.authService.createToken(result);
 			return result;
 		} catch (err) {
-			console.log('Error, Service.model:', err);
-			throw new BadRequestException(err);
+			console.error('Error, Service.Model:', err);
+			throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
 		}
 	}
 
 	public async login(input: LoginInput): Promise<Member> {
-		const { memberNick, memberPassword } = input;
-		const response: Member | null = await this.memberModel
+		const { memberNick, memberPassword } = input; // @ts-ignore
+		const response: Member = await this.memberModel
 			.findOne({ memberNick: memberNick })
 			.select('+memberPassword')
 			.exec();
@@ -41,17 +39,27 @@ export class MemberService {
 			throw new InternalServerErrorException(Message.BLOCKED_USER);
 		}
 
-		// TODO: Compare passwwords
+		// @ts-ignore
 		const isMatch = await this.authService.comparePasswords(input.memberPassword, response.memberPassword);
 		if (!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
+		response.accessToken = await this.authService.createToken(response);
+
 		return response;
 	}
 
 	public async updateMember(): Promise<string> {
-		return 'updateMember executed';
+		return 'updateMember executed!';
 	}
 
 	public async getMember(): Promise<string> {
-		return 'getMember executed';
+		return 'getMember executed!';
+	}
+
+	public async getAllMembersByAdmin(): Promise<string> {
+		return 'getAllMembersByAdmin executed!';
+	}
+
+	public async updateMemberByAdmin(): Promise<string> {
+		return 'updateMemberByAdmin executed!';
 	}
 }
