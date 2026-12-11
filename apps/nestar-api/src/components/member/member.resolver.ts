@@ -1,14 +1,17 @@
-import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { MemberService } from './member.service';
-import { InternalServerErrorException, UseGuards } from '@nestjs/common';
-import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
-import { Member } from '../../libs/dto/member/member';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import { AuthMember } from '../auth/decorators/authMember.decorator';
-import { ObjectId } from 'mongoose';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { MemberType } from '../../libs/enums/member.enum';
-import { RolesGuard } from '../auth/guards/roles.guard';
+import { Mutation, Resolver, Query, Args } from '@nestjs/graphql';
+import { MemberService } from './member.service.js';
+import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input.js';
+import { Member, Members } from '../../libs/dto/member/member.js';
+import { UseGuards } from '@nestjs/common';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
+import { AuthMember } from '../auth/decorators/authMember.decorator.js';
+import { ObjectId } from 'bson';
+import { MemberType } from '../../libs/enums/member.enum.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { MemberUpdate } from '../../libs/dto/member/member.update.js';
+import { shapeIntoMongoObjectId } from '../../libs/config.js';
+import { WithoutGuard } from '../auth/guards/without.guard.js';
 
 @Resolver()
 export class MemberResolver {
@@ -16,25 +19,18 @@ export class MemberResolver {
 
 	@Mutation(() => Member)
 	public async signup(@Args('input') input: MemberInput): Promise<Member> {
-		console.log('Mutation: signup');
+		console.log('Mutatuion: signup');
 		return await this.memberService.signup(input);
 	}
 
 	@Mutation(() => Member)
 	public async login(@Args('input') input: LoginInput): Promise<Member> {
-		console.log('Mutation: login');
+		console.log('Mutatuion: login');
 		return await this.memberService.login(input);
 	}
 
 	@UseGuards(AuthGuard)
-	@Mutation(() => String) // @ts-ignore
-	public async updateMember(@AuthMember('_id') memberId: ObjectId): Promise<string> {
-		console.log('Mutation: updateMember');
-		return await this.memberService.updateMember();
-	}
-
-	@UseGuards(AuthGuard)
-	@Query(() => String) // @ts-ignore
+	@Query(() => String)
 	public async checkAuth(@AuthMember('memberNick') memberNick: string): Promise<string> {
 		console.log('Query: checkAuth');
 		console.log('memberNick:', memberNick);
@@ -42,30 +38,58 @@ export class MemberResolver {
 	}
 
 	@Roles(MemberType.USER, MemberType.AGENT)
-	@UseGuards(RolesGuard)
-	@Query(() => String) // @ts-ignore
+	@UseGuards(AuthGuard)
+	@Query(() => String)
 	public async checkAuthRoles(@AuthMember() authMember: Member): Promise<string> {
 		console.log('Query: checkAuthRoles');
+
 		return `Hi ${authMember.memberNick}, you are ${authMember.memberType} (memberId: ${authMember._id})`;
 	}
 
-	@Query(() => String)
-	public async getMember(): Promise<string> {
-		console.log('Query: getMember');
-		return await this.memberService.getMember();
+	@UseGuards(AuthGuard)
+	@Mutation(() => Member)
+	public async updateMember(
+		@Args('input') input: MemberUpdate,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<Member> {
+		console.log('Mutatuion: updateMember');
+		// @ts-ignore
+		delete input._id; // @ts-ignore
+		return await this.memberService.updateMember(memberId, input);
 	}
 
-	// ADMIN
+	@UseGuards(WithoutGuard)
+	@Query(() => Member)
+	public async getMember(@Args('memberId') input: string, @AuthMember('_id') memberId: ObjectId): Promise<Member> {
+		console.log('Query: getMember');
+		const targetId = shapeIntoMongoObjectId(input); //@ts-ignore
+		return await this.memberService.getMember(memberId, targetId);
+	}
+
+	@UseGuards(WithoutGuard)
+	@Query(() => Members)
+	public async getAgents(@Args('input') input: AgentsInquiry, @AuthMember('_id') memberId: ObjectId): Promise<Members> {
+		console.log('Query: getAgents'); //@ts-ignore
+		return await this.memberService.getAgents(memberId, input);
+	}
+
+	/** ADMIN **/
+
+	// Authorization: Admin
 	@Roles(MemberType.ADMIN)
 	@UseGuards(RolesGuard)
-	@Mutation(() => String)
-	public async getAllMembersByAdmin(): Promise<string> {
-		return await this.memberService.getAllMembersByAdmin();
+	@Query(() => Members)
+	public async getAllMembersByAdmin(@Args('input') input: MembersInquiry): Promise<Members> {
+		console.log('Query: getAllMembersByAdmin');
+		return await this.memberService.getAllMembersByAdmin(input);
 	}
 
-	@Mutation(() => String)
-	public async updateMemberByAdmin(): Promise<string> {
-		console.log('Mutation: updateMemberByAdmin');
-		return await this.memberService.updateMemberByAdmin();
+	// Authorization: Admin
+	@Roles(MemberType.ADMIN)
+	@UseGuards(RolesGuard)
+	@Mutation(() => Member)
+	public async updateMemberByAdmin(@Args('input') input: MemberUpdate): Promise<Member> {
+		console.log('Mutatuion: updateMemberByAdmin');
+		return await this.memberService.updateMemberByAdmin(input);
 	}
 }
