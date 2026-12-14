@@ -1,6 +1,6 @@
 import { Field, InputType } from '@nestjs/graphql';
 import { IsNotEmpty } from 'class-validator';
-import { ViewGroup } from '../../enums/view.enum.js';
+import { ViewGroup } from '../../enums/view.enum';
 import type { ObjectId } from 'mongoose';
 
 @InputType()

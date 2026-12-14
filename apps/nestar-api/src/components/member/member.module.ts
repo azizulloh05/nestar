@@ -4,7 +4,7 @@ import { MemberResolver } from './member.resolver';
 import { MemberService } from './member.service';
 import MemberSchema from '../../schemas/Member.model';
 import { AuthModule } from '../auth/auth.module';
-import { ViewModule } from '../view/view.module.js';
+import { ViewModule } from '../view/view.module';
 
 @Module({
 	imports: [

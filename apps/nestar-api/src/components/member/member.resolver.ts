@@ -1,17 +1,21 @@
 import { Mutation, Resolver, Query, Args } from '@nestjs/graphql';
-import { MemberService } from './member.service.js';
-import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input.js';
-import { Member, Members } from '../../libs/dto/member/member.js';
+import { MemberService } from './member.service';
+import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input';
+import { Member, Members } from '../../libs/dto/member/member';
 import { UseGuards } from '@nestjs/common';
-import { AuthGuard } from '../auth/guards/auth.guard.js';
-import { AuthMember } from '../auth/decorators/authMember.decorator.js';
+import { AuthGuard } from '../auth/guards/auth.guard';
+import { AuthMember } from '../auth/decorators/authMember.decorator';
 import { ObjectId } from 'bson';
-import { MemberType } from '../../libs/enums/member.enum.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
-import { MemberUpdate } from '../../libs/dto/member/member.update.js';
-import { shapeIntoMongoObjectId } from '../../libs/config.js';
-import { WithoutGuard } from '../auth/guards/without.guard.js';
+import { MemberType } from '../../libs/enums/member.enum';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { MemberUpdate } from '../../libs/dto/member/member.update';
+import { getSerialForImage, shapeIntoMongoObjectId, validMimeTypes } from '../../libs/config.js';
+import { WithoutGuard } from '../auth/guards/without.guard.js'; //@ts-ignore
+import { GraphQLUpload } from 'graphql-upload';
+import type { FileUpload } from 'graphql-upload/GraphQLUpload.mjs';
+import { createWriteStream } from 'fs';
+import { Message } from '../../libs/enums/common.enum.js';
 
 @Resolver()
 export class MemberResolver {
@@ -91,5 +95,74 @@ export class MemberResolver {
 	public async updateMemberByAdmin(@Args('input') input: MemberUpdate): Promise<Member> {
 		console.log('Mutatuion: updateMemberByAdmin');
 		return await this.memberService.updateMemberByAdmin(input);
+	}
+
+	/** UPLOADER **/
+
+	@UseGuards(AuthGuard)
+	@Mutation((returns) => String)
+	public async imageUploader(
+		@Args({ name: 'file', type: () => GraphQLUpload })
+		{ createReadStream, filename, mimetype }: FileUpload,
+		@Args('target') target: String,
+	): Promise<string> {
+		console.log('Mutation: imageUploader');
+
+		if (!filename) throw new Error(Message.UPLOAD_FAILED);
+		const validMime = validMimeTypes.includes(mimetype);
+		if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
+
+		const imageName = getSerialForImage(filename);
+		const url = `uploads/${target}/${imageName}`;
+		const stream = createReadStream();
+
+		const result = await new Promise((resolve, reject) => {
+			stream
+				.pipe(createWriteStream(url))
+				.on('finish', async () => resolve(true))
+				.on('error', () => reject(false));
+		});
+		if (!result) throw new Error(Message.UPLOAD_FAILED);
+
+		return url;
+	}
+
+	@UseGuards(AuthGuard)
+	@Mutation((returns) => [String])
+	public async imagesUploader(
+		@Args('files', { type: () => [GraphQLUpload] })
+		files: Promise<FileUpload>[],
+		@Args('target') target: String,
+	): Promise<string[]> {
+		console.log('Mutation: imagesUploader');
+
+		const uploadedImages: string[] = [];
+		const promisedList = files.map(async (img: Promise<FileUpload>, index: number): Promise<Promise<void>> => {
+			try {
+				const { filename, mimetype, encoding, createReadStream } = await img;
+
+				const validMime = validMimeTypes.includes(mimetype);
+				if (!validMime) throw new Error(Message.PROVIDE_ALLOWED_FORMAT);
+
+				const imageName = getSerialForImage(filename);
+				const url = `uploads/${target}/${imageName}`;
+				const stream = createReadStream();
+
+				const result = await new Promise((resolve, reject) => {
+					stream
+						.pipe(createWriteStream(url))
+						.on('finish', () => resolve(true))
+						.on('error', () => reject(false));
+				});
+				if (!result) throw new Error(Message.UPLOAD_FAILED);
+
+				uploadedImages[index] = url;
+			} catch (err) {
+				console.log('Error, file missing!');
+			}
+		});
+
+		await Promise.all(promisedList);
+		return uploadedImages;
 	}
 }

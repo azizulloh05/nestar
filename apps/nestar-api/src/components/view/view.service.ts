@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { View } from '../../libs/dto/View/view.js';
-import { ViewInput } from '../../libs/dto/View/view.input.js';
-import { T } from '../../libs/types/common.js';
+import { View } from '../../libs/dto/View/view';
+import { ViewInput } from '../../libs/dto/View/view.input';
+import { T } from '../../libs/types/common';
 
 @Injectable()
 export class ViewService {
