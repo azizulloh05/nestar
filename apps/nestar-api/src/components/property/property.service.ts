@@ -1,10 +1,10 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Property } from '../../libs/dto/property/property.js';
-import { Message } from '../../libs/enums/common.enum.js';
-import { PropertyInput } from '../../libs/dto/property/property.input.js';
-import { MemberService } from '../member/member.service.js';
+import { Property } from '../../libs/dto/property/property';
+import { Message } from '../../libs/enums/common.enum';
+import { PropertyInput } from '../../libs/dto/property/property.input';
+import { MemberService } from '../member/member.service';
 
 @Injectable()
 export class PropertyService {

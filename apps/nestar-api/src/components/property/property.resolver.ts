@@ -1,12 +1,12 @@
 import { Args, Mutation, Resolver } from '@nestjs/graphql';
-import { PropertyService } from './property.service.js';
-import { Property } from '../../libs/dto/property/property.js';
-import { PropertyInput } from '../../libs/dto/property/property.input.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
-import { MemberType } from '../../libs/enums/member.enum.js';
+import { PropertyService } from './property.service';
+import { Property } from '../../libs/dto/property/property';
+import { PropertyInput } from '../../libs/dto/property/property.input';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { MemberType } from '../../libs/enums/member.enum';
 import { UseGuards } from '@nestjs/common';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { AuthMember } from '../auth/decorators/authMember.decorator.js';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { AuthMember } from '../auth/decorators/authMember.decorator';
 import type { ObjectId } from 'mongoose';
 
 @Resolver()
