@@ -1,22 +1,22 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { Properties, Property } from '../../libs/dto/property/property';
-import { Direction, Message } from '../../libs/enums/common.enum';
+import { Properties, Property } from '../../libs/dto/property/property.js';
+import { Direction, Message } from '../../libs/enums/common.enum.js';
 import {
 	AgentPropertiesInquiry,
 	AllPropertiesInquiry,
 	PropertiesInquiry,
 	PropertyInput,
-} from '../../libs/dto/property/property.input';
-import { MemberService } from '../member/member.service';
-import { StatisticModifier, T } from '../../libs/types/common';
-import { PropertyStatus } from '../../libs/enums/property.enum';
-import { ViewGroup } from '../../libs/enums/view.enum';
-import { ViewService } from '../view/view.service';
-import { PropertyUpdate } from '../../libs/dto/property/property.update';
+} from '../../libs/dto/property/property.input.js';
+import { MemberService } from '../member/member.service.js';
+import { StatisticModifier, T } from '../../libs/types/common.js';
+import { PropertyStatus } from '../../libs/enums/property.enum.js';
+import { ViewGroup } from '../../libs/enums/view.enum.js';
+import { ViewService } from '../view/view.service.js';
+import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
 import moment from 'moment';
-import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
+import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
 
 @Injectable()
 export class PropertyService {
@@ -66,23 +66,8 @@ export class PropertyService {
 		return targetProperty;
 	}
 
-	public async propertyStatsEditor(input: StatisticModifier): Promise<Property> {
-		const { _id, targetKey, modifier } = input;
-		const property = await this.propertyModel
-			.findByIdAndUpdate(
-				_id,
-				{ $inc: { [targetKey]: modifier } },
-				{
-					new: true,
-				},
-			)
-			.exec();
-		if (!property) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
-		return property;
-	}
-
 	public async updateProperty(memberId: ObjectId, input: PropertyUpdate): Promise<Property> {
-		let { propertyStatus, soldAt, deletedAt } = input;
+		let { propertyStatus } = input;
 
 		const search: T = {
 			_id: input._id,
@@ -90,8 +75,8 @@ export class PropertyService {
 			propertyStatus: PropertyStatus.ACTIVE,
 		};
 
-		if (propertyStatus === PropertyStatus.SOLD) soldAt = moment().toDate();
-		else if (propertyStatus === PropertyStatus.DELETE) deletedAt = moment().toDate();
+		if (propertyStatus === PropertyStatus.SOLD) input.soldAt = moment().toDate();
+		else if (propertyStatus === PropertyStatus.DELETE) input.deletedAt = moment().toDate();
 
 		const result = await this.propertyModel
 			.findOneAndUpdate(search, input, {
@@ -101,7 +86,7 @@ export class PropertyService {
 
 		if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
 
-		if (soldAt || deletedAt) {
+		if (input.soldAt || input.deletedAt) {
 			await this.memberService.memberStatsEditor({
 				_id: memberId,
 				targetKey: 'memberProperties',
@@ -235,6 +220,8 @@ export class PropertyService {
 		return result[0];
 	}
 
+	/** ADMIN **/
+
 	public async getAllPropertiesByAdmin(input: AllPropertiesInquiry): Promise<Properties> {
 		const { propertyStatus, propertyLocationList } = input.search;
 		const match: T = {};
@@ -318,5 +305,20 @@ export class PropertyService {
 
 		console.log('Successfully deleted!');
 		return result;
+	}
+
+	public async propertyStatsEditor(input: StatisticModifier): Promise<Property> {
+		const { _id, targetKey, modifier } = input;
+		const property = await this.propertyModel
+			.findByIdAndUpdate(
+				_id,
+				{ $inc: { [targetKey]: modifier } },
+				{
+					new: true,
+				},
+			)
+			.exec();
+		if (!property) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+		return property;
 	}
 }
