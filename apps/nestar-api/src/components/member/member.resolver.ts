@@ -10,13 +10,13 @@ import { MemberType } from '../../libs/enums/member.enum';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { MemberUpdate } from '../../libs/dto/member/member.update';
-import { getSerialForImage, shapeIntoMongoObjectId, validMimeTypes } from '../../libs/config.js';
-import { WithoutGuard } from '../auth/guards/without.guard.js'; 
+import { getSerialForImage, shapeIntoMongoObjectId, validMimeTypes } from '../../libs/config';
+import { WithoutGuard } from '../auth/guards/without.guard';
 import { GraphQLUpload } from 'graphql-upload';
 // @ts-ignore
 import type { FileUpload } from 'graphql-upload/GraphQLUpload.mjs';
 import { createWriteStream } from 'fs';
-import { Message } from '../../libs/enums/common.enum.js';
+import { Message } from '../../libs/enums/common.enum';
 
 @Resolver()
 export class MemberResolver {
