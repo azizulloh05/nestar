@@ -1,8 +1,9 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 import type { ObjectId } from 'mongoose';
-import { MemberAuthType, MemberStatus, MemberType } from '../../enums/member.enum';
-import { PropertyLocation, PropertyStatus, PropertyType } from '../../enums/property.enum';
-import { Member, TotalCounter } from '../member/member';
+import { MemberAuthType, MemberStatus, MemberType } from '../../enums/member.enum.js';
+import { PropertyLocation, PropertyStatus, PropertyType } from '../../enums/property.enum.js';
+import { Member, TotalCounter } from '../member/member.js';
+import { MeLiked } from '../like/like.js';
 
 @ObjectType()
 export class Property {
@@ -82,6 +83,10 @@ export class Property {
 	updatedAt: Date;
 
 	/** from aggreation **/
+
+	@Field(() => [MeLiked], { nullable: true })
+	meLiked?: MeLiked[];
+
 	@Field(() => Member, { nullable: true })
 	memberData?: Member;
 }
