@@ -1,21 +1,22 @@
 import { Args, Mutation, Resolver, Query } from '@nestjs/graphql';
-import { PropertyService } from './property.service';
-import { Properties, Property } from '../../libs/dto/property/property';
+import { PropertyService } from './property.service.js';
+import { Properties, Property } from '../../libs/dto/property/property.js';
 import {
 	AgentPropertiesInquiry,
 	AllPropertiesInquiry,
 	PropertiesInquiry,
 	PropertyInput,
-} from '../../libs/dto/property/property.input';
-import { Roles } from '../auth/decorators/roles.decorator';
-import { MemberType } from '../../libs/enums/member.enum';
+} from '../../libs/dto/property/property.input.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { MemberType } from '../../libs/enums/member.enum.js';
 import { UseGuards } from '@nestjs/common';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { AuthMember } from '../auth/decorators/authMember.decorator';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import type { ObjectId } from 'mongoose';
-import { WithoutGuard } from '../auth/guards/without.guard';
-import { shapeIntoMongoObjectId } from '../../libs/config';
-import { PropertyUpdate } from '../../libs/dto/property/property.update';
+import { WithoutGuard } from '../auth/guards/without.guard.js';
+import { shapeIntoMongoObjectId } from '../../libs/config.js';
+import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
 
 @Resolver()
 export class PropertyResolver {
@@ -78,15 +79,23 @@ export class PropertyResolver {
 		return await this.propertyService.getAgentProperties(memberId, input);
 	}
 
+	@UseGuards(AuthGuard)
+	@Mutation(() => Property)
+	public async likeTargetProperty(
+		@Args('propertyId') input: string,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<Property> {
+		console.log('Mutatuion: likeTargetProperty');
+		const likeRefId = shapeIntoMongoObjectId(input); // @ts-ignore
+		return await this.propertyService.likeTargetProperty(memberId, likeRefId);
+	}
+
 	/** ADMIN **/
 
 	@Roles(MemberType.ADMIN)
 	@UseGuards(RolesGuard)
 	@Query((returns) => Properties)
-	public async getAllPropertiesByAdmin(
-		@Args('input') input: AllPropertiesInquiry,
-		@AuthMember('_id') memberId: ObjectId,
-	): Promise<Properties> {
+	public async getAllPropertiesByAdmin(@Args('input') input: AllPropertiesInquiry): Promise<Properties> {
 		console.log('Query: getAllPropertiesByAdmin');
 		return await this.propertyService.getAllPropertiesByAdmin(input);
 	}

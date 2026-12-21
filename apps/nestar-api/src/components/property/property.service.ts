@@ -1,22 +1,25 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { Properties, Property } from '../../libs/dto/property/property';
-import { Direction, Message } from '../../libs/enums/common.enum';
+import { Properties, Property } from '../../libs/dto/property/property.js';
+import { Direction, Message } from '../../libs/enums/common.enum.js';
 import {
 	AgentPropertiesInquiry,
 	AllPropertiesInquiry,
 	PropertiesInquiry,
 	PropertyInput,
-} from '../../libs/dto/property/property.input';
-import { MemberService } from '../member/member.service';
-import { StatisticModifier, T } from '../../libs/types/common';
-import { PropertyStatus } from '../../libs/enums/property.enum';
-import { ViewGroup } from '../../libs/enums/view.enum';
-import { ViewService } from '../view/view.service';
-import { PropertyUpdate } from '../../libs/dto/property/property.update';
+} from '../../libs/dto/property/property.input.js';
+import { MemberService } from '../member/member.service.js';
+import { StatisticModifier, T } from '../../libs/types/common.js';
+import { PropertyStatus } from '../../libs/enums/property.enum.js';
+import { ViewGroup } from '../../libs/enums/view.enum.js';
+import { ViewService } from '../view/view.service.js';
+import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
 import moment from 'moment';
-import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
+import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
+import { LikeService } from '../like/like.service.js';
+import { LikeInput } from '../../libs/dto/like/like.input.js';
+import { LikeGroup } from '../../libs/enums/like.enum.js';
 
 @Injectable()
 export class PropertyService {
@@ -24,6 +27,7 @@ export class PropertyService {
 		@InjectModel('Property') private readonly propertyModel: Model<Property>,
 		private memberService: MemberService,
 		private viewService: ViewService,
+		private likeService: LikeService,
 	) {}
 
 	public async createProperty(input: PropertyInput): Promise<Property> {
@@ -60,6 +64,8 @@ export class PropertyService {
 				targetProperty.propertyViews++;
 			}
 			// meLiked
+			const LikeInput = { memberId: memberId, likeRefId: propertyId, likeGroup: LikeGroup.PROPERTY }; //@ts-ignore
+			targetProperty.meLiked = await this.likeService.checkLikeExistence(LikeInput);
 		}
 		// @ts-ignore
 		targetProperty.memberData = await this.memberService.getMember(null, targetProperty.memberId);
@@ -220,8 +226,27 @@ export class PropertyService {
 		return result[0];
 	}
 
-	/** ADMIN **/
+	public async likeTargetProperty(memberId: ObjectId, likeRefId: ObjectId): Promise<Property> {
+		const target: Property | null = await this.propertyModel
+			.findOne({ _id: likeRefId, propertyStatus: PropertyStatus.ACTIVE })
+			.exec();
+		if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
+		const input: LikeInput = {
+			memberId: memberId,
+			likeRefId: likeRefId,
+			likeGroup: LikeGroup.PROPERTY,
+		};
+
+		// LIKE TOGGLE
+		const modifier: number = await this.likeService.toggleLike(input);
+		const result = await this.propertyStatsEditor({ _id: likeRefId, targetKey: 'propertyLikes', modifier: modifier });
+
+		if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG);
+		return result;
+	}
+
+	/** ADMIN **/
 	public async getAllPropertiesByAdmin(input: AllPropertiesInquiry): Promise<Properties> {
 		const { propertyStatus, propertyLocationList } = input.search;
 		const match: T = {};
