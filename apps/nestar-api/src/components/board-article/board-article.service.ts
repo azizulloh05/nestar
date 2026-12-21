@@ -1,20 +1,20 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { BoardArticle, BoardArticles } from '../../libs/dto/board-article/board-article.js';
+import { BoardArticle, BoardArticles } from '../../libs/dto/board-article/board-article';
 import { Model, ObjectId } from 'mongoose';
 import {
 	AllBoardArticlesInquiry,
 	BoardArticleInput,
 	BoardArticlesInquiry,
-} from '../../libs/dto/board-article/board-article.input.js';
-import { MemberService } from '../member/member.service.js';
-import { ViewService } from '../view/view.service.js';
-import { Direction, Message } from '../../libs/enums/common.enum.js';
-import { BoardArticleStatus } from '../../libs/enums/board-article.enum.js';
-import { ViewGroup } from '../../libs/enums/view.enum.js';
-import { StatisticModifier, T } from '../../libs/types/common.js';
-import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update.js';
-import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
+} from '../../libs/dto/board-article/board-article.input';
+import { MemberService } from '../member/member.service';
+import { ViewService } from '../view/view.service';
+import { Direction, Message } from '../../libs/enums/common.enum';
+import { BoardArticleStatus } from '../../libs/enums/board-article.enum';
+import { ViewGroup } from '../../libs/enums/view.enum';
+import { StatisticModifier, T } from '../../libs/types/common';
+import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update';
+import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
 
 @Injectable()
 export class BoardArticleService {

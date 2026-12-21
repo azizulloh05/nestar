@@ -1,27 +1,58 @@
-import { Module } from '@nestjs/common';
-import { CommentResolver } from './comment.resolver.js';
-import { CommentService } from './comment.service.js';
-import { MongooseModule } from '@nestjs/mongoose';
-import CommentSchema from '../../schemas/Comment.model.js';
-import { AuthModule } from '../auth/auth.module.js';
-import { MemberModule } from '../member/member.module.js';
-import { PropertyModule } from '../property/property.module.js';
-import { BoardArticleModule } from '../board-article/board-article.module.js';
+import { UseGuards } from '@nestjs/common';
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import type { ObjectId } from 'mongoose';
+import { Comment, Comments } from '../../libs/dto/comment/comment';
+import { CommentInput, CommentsInquiry } from '../../libs/dto/comment/comment.input';
+import { CommentUpdate } from '../../libs/dto/comment/comment.update';
+import { MemberType } from '../../libs/enums/member.enum';
+import { shapeIntoMongoObjectId } from '../../libs/config';
+import { AuthMember } from '../auth/decorators/authMember.decorator';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { AuthGuard } from '../auth/guards/auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { WithoutGuard } from '../auth/guards/without.guard';
+import { CommentService } from './comment.service';
 
-@Module({
-	imports: [
-		MongooseModule.forFeature([
-			{
-				name: 'Comment',
-				schema: CommentSchema,
-			},
-		]),
-		AuthModule,
-		MemberModule,
-		PropertyModule,
-		BoardArticleModule,
-	],
-	providers: [CommentResolver, CommentService],
-	exports: [],
-})
-export class CommentModule {}
+@Resolver()
+export class CommentResolver {
+	constructor(private readonly commentService: CommentService) {}
+
+	@UseGuards(AuthGuard)
+	@Mutation(() => Comment)
+	public async createComment(
+		@Args('input') input: CommentInput,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<Comment> {
+		input.commentRefId = shapeIntoMongoObjectId(input.commentRefId);
+		return this.commentService.createComment(memberId, input);
+	}
+
+	@UseGuards(AuthGuard)
+	@Mutation(() => Comment)
+	public async updateComment(
+		@Args('input') input: CommentUpdate,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<Comment> {
+		input._id = shapeIntoMongoObjectId(input._id);
+		return this.commentService.updateComment(memberId, input);
+	}
+
+	@UseGuards(WithoutGuard)
+	@Query(() => Comments)
+	public async getComments(
+		@Args('input') input: CommentsInquiry,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<Comments> {
+		input.search.commentRefId = shapeIntoMongoObjectId(input.search.commentRefId);
+		return this.commentService.getComments(memberId, input);
+	}
+
+/**ADMIN */
+
+	@Roles(MemberType.ADMIN)
+	@UseGuards(RolesGuard)
+	@Mutation(() => Comment)
+	public async removeCommentByAdmin(@Args('commentId') commentId: string): Promise<Comment> {
+		return this.commentService.removeCommentByAdmin(shapeIntoMongoObjectId(commentId));
+	}
+}

@@ -20,5 +20,6 @@ import { ViewModule } from '../view/view.module';
     ViewModule,
   ],
   providers: [BoardArticleResolver, BoardArticleService],
+  exports: [BoardArticleService],
 })
 export class BoardArticleModule {}

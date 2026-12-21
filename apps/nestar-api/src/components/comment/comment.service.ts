@@ -1,16 +1,16 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { MemberService } from '../member/member.service.js';
-import { PropertyService } from '../property/property.service.js';
-import { BoardArticleService } from '../board-article/board-article.service.js';
-import { CommentInput, CommentsInquiry } from '../../libs/dto/comment/comment.input.js';
-import { Direction, Message } from '../../libs/enums/common.enum.js';
-import { CommentGroup, CommentStatus } from '../../libs/enums/comment.enum.js';
-import { Comment, Comments } from '../../libs/dto/comment/comment.js';
-import { CommentUpdate } from '../../libs/dto/comment/comment.update.js';
-import { lookupMember } from '../../libs/config.js';
-import { T } from '../../libs/types/common.js';
+import { MemberService } from '../member/member.service';
+import { PropertyService } from '../property/property.service';
+import { BoardArticleService } from '../board-article/board-article.service';
+import { CommentInput, CommentsInquiry } from '../../libs/dto/comment/comment.input';
+import { Direction, Message } from '../../libs/enums/common.enum';
+import { CommentGroup, CommentStatus } from '../../libs/enums/comment.enum';
+import { Comment, Comments } from '../../libs/dto/comment/comment';
+import { CommentUpdate } from '../../libs/dto/comment/comment.update';
+import { lookupMember } from '../../libs/config';
+import { T } from '../../libs/types/common';
 
 @Injectable()
 export class CommentService {

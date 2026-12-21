@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import CommentResolver from './comment.resolver.js';
-import { CommentService } from './comment.service.js';
+import { CommentResolver } from './comment.resolver';
+import { CommentService } from './comment.service';
 import { MongooseModule } from '@nestjs/mongoose';
-import CommentSchema from '../../schemas/Comment.model.js';
-import { AuthModule } from '../auth/auth.module.js';
-import { MemberModule } from '../member/member.module.js';
-import { PropertyModule } from '../property/property.module.js';
-import { BoardArticleModule } from '../board-article/board-article.module.js';
+import CommentSchema from '../../schemas/Comment.model';
+import { AuthModule } from '../auth/auth.module';
+import { MemberModule } from '../member/member.module';
+import { PropertyModule } from '../property/property.module';
+import { BoardArticleModule } from '../board-article/board-article.module';
 
 @Module({
 	imports: [
