@@ -1,21 +1,21 @@
 import { Mutation, Resolver, Query, Args } from '@nestjs/graphql';
-import { MemberService } from './member.service.js';
-import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input.js';
-import { Member, Members } from '../../libs/dto/member/member.js';
+import { MemberService } from './member.service';
+import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input';
+import { Member, Members } from '../../libs/dto/member/member';
 import { UseGuards } from '@nestjs/common';
-import { AuthGuard } from '../auth/guards/auth.guard.js';
-import { AuthMember } from '../auth/decorators/authMember.decorator.js';
+import { AuthGuard } from '../auth/guards/auth.guard';
+import { AuthMember } from '../auth/decorators/authMember.decorator';
 import { ObjectId } from 'bson';
-import { MemberType } from '../../libs/enums/member.enum.js';
-import { RolesGuard } from '../auth/guards/roles.guard.js';
-import { Roles } from '../auth/decorators/roles.decorator.js';
-import { MemberUpdate } from '../../libs/dto/member/member.update.js';
-import { getSerialForImage, shapeIntoMongoObjectId, validMimeTypes } from '../../libs/config.js';
-import { WithoutGuard } from '../auth/guards/without.guard.js'; //@ts-ignore
+import { MemberType } from '../../libs/enums/member.enum';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { MemberUpdate } from '../../libs/dto/member/member.update';
+import { getSerialForImage, shapeIntoMongoObjectId, validMimeTypes } from '../../libs/config';
+import { WithoutGuard } from '../auth/guards/without.guard'; //@ts-ignore
 import { GraphQLUpload } from 'graphql-upload';
-import type { FileUpload } from 'graphql-upload/GraphQLUpload.mjs';
+import type { FileUpload } from 'graphql-upload';
 import { createWriteStream } from 'fs';
-import { Message } from '../../libs/enums/common.enum.js';
+import { Message } from '../../libs/enums/common.enum';
 
 @Resolver()
 export class MemberResolver {

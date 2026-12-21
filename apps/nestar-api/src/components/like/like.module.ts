@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import LikeSchema from '../../schemas/Like.model.js';
-import { LikeService } from './like.service.js';
+import LikeSchema from '../../schemas/Like.model';
+import { LikeService } from './like.service';
 
 @Module({
 	imports: [

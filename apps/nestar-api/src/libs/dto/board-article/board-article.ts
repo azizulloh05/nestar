@@ -1,8 +1,8 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
-import { BoardArticleCategory, BoardArticleStatus } from '../../enums/board-article.enum.js';
+import { BoardArticleCategory, BoardArticleStatus } from '../../enums/board-article.enum';
 import type { ObjectId } from 'mongoose';
-import { Member, TotalCounter } from '../member/member.js';
-import { MeLiked } from '../like/like.js';
+import { Member, TotalCounter } from '../member/member';
+import { MeLiked } from '../like/like';
 
 @ObjectType()
 export class BoardArticle {

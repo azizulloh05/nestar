@@ -1,13 +1,13 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { FollowService } from './follow.service.js';
+import { FollowService } from './follow.service';
 import { UseGuards } from '@nestjs/common';
-import { AuthGuard } from '../auth/guards/auth.guard.js';
-import { Follower, Followers, Followings } from '../../libs/dto/follow/follow.js';
-import { AuthMember } from '../auth/decorators/authMember.decorator.js';
-import { shapeIntoMongoObjectId } from '../../libs/config.js';
+import { AuthGuard } from '../auth/guards/auth.guard';
+import { Follower, Followers, Followings } from '../../libs/dto/follow/follow';
+import { AuthMember } from '../auth/decorators/authMember.decorator';
+import { shapeIntoMongoObjectId } from '../../libs/config';
 import type { ObjectId } from 'mongoose';
-import { WithoutGuard } from '../auth/guards/without.guard.js';
-import { FollowInquiry } from '../../libs/dto/follow/follow.input.js';
+import { WithoutGuard } from '../auth/guards/without.guard';
+import { FollowInquiry } from '../../libs/dto/follow/follow.input';
 
 @Resolver()
 export class FollowResolver {

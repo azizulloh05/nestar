@@ -1,13 +1,13 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 import type { ObjectId } from 'mongoose';
-import { MemberAuthType, MemberStatus, MemberType } from '../../enums/member.enum.js';
-import { MeLiked } from '../like/like.js';
-import { MeFollowed } from '../follow/me-followed.js';
+import { MemberAuthType, MemberStatus, MemberType } from '../../enums/member.enum';
+import { MeLiked } from '../like/like';
+import { MeFollowed } from '../follow/me-followed';
 
 @ObjectType()
 export class Member {
 	toObject() {
-		throw new Error('Method not implemented.');
+		throw new Error('Method not implemented');
 	}
 	@Field(() => String)
 	_id: ObjectId;

@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import { BoardArticleResolver } from './board-article.resolver.js';
-import { BoardArticleService } from './board-article.service.js';
+import { BoardArticleResolver } from './board-article.resolver';
+import { BoardArticleService } from './board-article.service';
 import { MongooseModule } from '@nestjs/mongoose';
-import BoardArticleSchema from '../../schemas/BoardArticle.model.js';
-import { AuthModule } from '../auth/auth.module.js';
-import { MemberModule } from '../member/member.module.js';
-import { ViewModule } from '../view/view.module.js';
-import { LikeModule } from '../like/like.module.js';
+import BoardArticleSchema from '../../schemas/BoardArticle.model';
+import { AuthModule } from '../auth/auth.module';
+import { MemberModule } from '../member/member.module';
+import { ViewModule } from '../view/view.module';
+import { LikeModule } from '../like/like.module';
 
 @Module({
 	imports: [

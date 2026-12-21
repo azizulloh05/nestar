@@ -5,9 +5,9 @@ import MemberSchema from '../../schemas/Member.model';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from '../auth/auth.module';
 import { ViewModule } from '../view/view.module';
-import { LikeModule } from '../like/like.module.js';
-import { FollowModule } from '../follow/follow.module.js';
-import FollowSchema from '../../schemas/Follow.model.js';
+import { LikeModule } from '../like/like.module';
+import { FollowModule } from '../follow/follow.module';
+import FollowSchema from '../../schemas/Follow.model';
 
 @Module({
 	imports: [
