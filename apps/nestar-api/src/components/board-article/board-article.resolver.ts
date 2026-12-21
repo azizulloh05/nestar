@@ -1,21 +1,21 @@
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { BoardArticleService } from './board-article.service';
+import { BoardArticleService } from './board-article.service.js';
 import { UseGuards } from '@nestjs/common';
-import { AuthGuard } from '../auth/guards/auth.guard';
-import { RolesGuard } from '../auth/guards/roles.guard';
-import { BoardArticle, BoardArticles } from '../../libs/dto/board-article/board-article';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { BoardArticle, BoardArticles } from '../../libs/dto/board-article/board-article.js';
 import {
 	AllBoardArticlesInquiry,
 	BoardArticleInput,
 	BoardArticlesInquiry,
-} from '../../libs/dto/board-article/board-article.input';
-import { AuthMember } from '../auth/decorators/authMember.decorator';
+} from '../../libs/dto/board-article/board-article.input.js';
+import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import { type ObjectId } from 'mongoose';
-import { shapeIntoMongoObjectId } from '../../libs/config';
-import { WithoutGuard } from '../auth/guards/without.guard';
-import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update';
-import { MemberType } from '../../libs/enums/member.enum';
-import { Roles } from '../auth/decorators/roles.decorator';
+import { shapeIntoMongoObjectId } from '../../libs/config.js';
+import { WithoutGuard } from '../auth/guards/without.guard.js';
+import { BoardArticleUpdate } from '../../libs/dto/board-article/board-article.update.js';
+import { MemberType } from '../../libs/enums/member.enum.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
 
 @Resolver()
 export class BoardArticleResolver {
@@ -63,8 +63,18 @@ export class BoardArticleResolver {
 		return await this.boardArticleService.getBoardArticles(memberId, input);
 	}
 
-	/** ADMIN **/
+	@UseGuards(AuthGuard)
+	@Mutation(() => BoardArticle)
+	public async likeTargetBoardArticle(
+		@Args('articleId') input: string,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<BoardArticle> {
+		console.log('Mutatuion: likeTargetBoardArticle');
+		const likeRefId = shapeIntoMongoObjectId(input); // @ts-ignore
+		return await this.boardArticleService.likeTargetBoardArticle(memberId, likeRefId);
+	}
 
+	/** ADMIN **/
 	@Roles(MemberType.ADMIN)
 	@UseGuards(RolesGuard)
 	@Query((returns) => BoardArticles)
