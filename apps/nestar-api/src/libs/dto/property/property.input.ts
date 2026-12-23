@@ -1,9 +1,9 @@
 import { Field, InputType, Int } from '@nestjs/graphql';
-import { IsIn,IsInt, IsNotEmpty, IsOptional, Length, Min } from 'class-validator';
-import { PropertyLocation,PropertyStatus, PropertyType } from '../../enums/property.enum';
-import { ObjectId } from 'mongoose';
-import { availableOptions, availablePropertySorts } from '../../config';
-import { Direction } from '../../enums/common.enum';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, Length, Min } from 'class-validator';
+import { PropertyLocation, PropertyStatus, PropertyType } from '../../enums/property.enum.js';
+import type { ObjectId } from 'mongoose';
+import { availableOptions, availablePropertySorts } from '../../config.js';
+import { Direction } from '../../enums/common.enum.js';
 
 @InputType()
 export class PropertyInput {
@@ -68,6 +68,7 @@ export class PropertyInput {
 	@Field(() => Date, { nullable: true })
 	constructedAt?: Date;
 }
+
 @InputType()
 export class PricesRange {
 	@Field(() => Int)
@@ -233,4 +234,16 @@ export class AllPropertiesInquiry {
 	@IsNotEmpty()
 	@Field(() => ALPISearch)
 	search: ALPISearch;
+}
+@InputType()
+export class OrdinaryInquiry {
+	@IsNotEmpty()
+	@Min(1)
+	@Field(() => Int)
+	page: number;
+
+	@IsNotEmpty()
+	@Min(1)
+	@Field(() => Int)
+	limit: number;
 }

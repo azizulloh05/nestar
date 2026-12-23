@@ -1,25 +1,26 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { Properties, Property } from '../../libs/dto/property/property';
-import { Direction, Message } from '../../libs/enums/common.enum';
+import { Properties, Property } from '../../libs/dto/property/property.js';
+import { Direction, Message } from '../../libs/enums/common.enum.js';
 import {
 	AgentPropertiesInquiry,
 	AllPropertiesInquiry,
+	OrdinaryInquiry,
 	PropertiesInquiry,
 	PropertyInput,
-} from '../../libs/dto/property/property.input';
-import { MemberService } from '../member/member.service';
-import { StatisticModifier, T } from '../../libs/types/common';
-import { PropertyStatus } from '../../libs/enums/property.enum';
-import { ViewGroup } from '../../libs/enums/view.enum';
-import { ViewService } from '../view/view.service';
-import { PropertyUpdate } from '../../libs/dto/property/property.update';
+} from '../../libs/dto/property/property.input.js';
+import { MemberService } from '../member/member.service.js';
+import { StatisticModifier, T } from '../../libs/types/common.js';
+import { PropertyStatus } from '../../libs/enums/property.enum.js';
+import { ViewGroup } from '../../libs/enums/view.enum.js';
+import { ViewService } from '../view/view.service.js';
+import { PropertyUpdate } from '../../libs/dto/property/property.update.js';
 import moment from 'moment';
-import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config';
-import { LikeService } from '../like/like.service';
-import { LikeInput } from '../../libs/dto/like/like.input';
-import { LikeGroup } from '../../libs/enums/like.enum';
+import { lookupAuthMemberLiked, lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
+import { LikeService } from '../like/like.service.js';
+import { LikeInput } from '../../libs/dto/like/like.input.js';
+import { LikeGroup } from '../../libs/enums/like.enum.js';
 
 @Injectable()
 export class PropertyService {
@@ -121,7 +122,7 @@ export class PropertyService {
 						list: [
 							{ $skip: (input.page - 1) * input.limit },
 							{ $limit: input.limit },
-							// meLiked
+							lookupAuthMemberLiked(memberId),
 							lookupMember,
 							{ $unwind: '$memberData' }, // [memberData] => memberData
 						],
@@ -183,6 +184,14 @@ export class PropertyService {
 				return { [ele]: true };
 			});
 		}
+	}
+
+	public async getFavorites(memberId: ObjectId, input: OrdinaryInquiry): Promise<Properties> {
+		return await this.likeService.getFavoriteProperties(memberId, input);
+	}
+
+	public async getVisited(memberId: ObjectId, input: OrdinaryInquiry): Promise<Properties> {
+		return await this.viewService.getVisitedProperties(memberId, input);
 	}
 
 	public async getAgentProperties(memberId: ObjectId, input: AgentPropertiesInquiry): Promise<Properties> {
