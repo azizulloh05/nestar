@@ -1,21 +1,22 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { Member, Members } from '../../libs/dto/member/member';
-import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input';
-import { MemberStatus, MemberType } from '../../libs/enums/member.enum';
-import { Direction, Message } from '../../libs/enums/common.enum';
-import { AuthService } from '../auth/auth.service';
-import { MemberUpdate } from '../../libs/dto/member/member.update';
-import { StatisticModifier, T } from '../../libs/types/common';
-import { ViewService } from '../view/view.service';
-import { ViewInput } from '../../libs/dto/View/view.input';
-import { ViewGroup } from '../../libs/enums/view.enum';
-import { LikeGroup } from '../../libs/enums/like.enum';
-import { LikeInput } from '../../libs/dto/like/like.input';
-import { LikeService } from '../like/like.service';
-import { Follower, Following } from '../../libs/dto/follow/follow';
-import { MeFollowed } from '../../libs/dto/follow/me-followed';
+import { Member, Members } from '../../libs/dto/member/member.js';
+import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input.js';
+import { MemberStatus, MemberType } from '../../libs/enums/member.enum.js';
+import { Direction, Message } from '../../libs/enums/common.enum.js';
+import { AuthService } from '../auth/auth.service.js';
+import { MemberUpdate } from '../../libs/dto/member/member.update.js';
+import { StatisticModifier, T } from '../../libs/types/common.js';
+import { ViewService } from '../view/view.service.js';
+import { ViewInput } from '../../libs/dto/View/view.input.js';
+import { ViewGroup } from '../../libs/enums/view.enum.js';
+import { LikeGroup } from '../../libs/enums/like.enum.js';
+import { LikeInput } from '../../libs/dto/like/like.input.js';
+import { LikeService } from '../like/like.service.js';
+import { Follower, Following } from '../../libs/dto/follow/follow.js';
+import { MeFollowed } from '../../libs/dto/follow/me-followed.js';
+import { lookupAuthMemberLiked } from '../../libs/config.js';
 
 @Injectable()
 export class MemberService {
@@ -131,7 +132,11 @@ export class MemberService {
 			{ $sort: sort },
 			{
 				$facet: {
-					list: [{ $skip: (input.page - 1) * input.limit }, { $limit: input.limit }],
+					list: [
+						{ $skip: (input.page - 1) * input.limit },
+						{ $limit: input.limit }, //
+						lookupAuthMemberLiked(memberId),
+					],
 					metaCounter: [{ $count: 'total' }],
 				},
 			},
