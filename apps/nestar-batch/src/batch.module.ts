@@ -1,0 +1,24 @@
+import { Module } from '@nestjs/common';
+import { BatchController } from './batch.controller.js';
+import { BatchService } from './batch.service.js';
+import { ConfigModule } from '@nestjs/config';
+import { DatabaseModule } from './database/database.module.js';
+import { ScheduleModule } from '@nestjs/schedule';
+import PropertySchema from '../../nestar-api/src/schemas/Property.model.js';
+import MemberSchema from '../../nestar-api/src/schemas/Member.model.js';
+import { MongooseModule } from '@nestjs/mongoose';
+
+@Module({
+	imports: [
+		ConfigModule.forRoot(),
+		DatabaseModule,
+		ScheduleModule.forRoot(),
+		MongooseModule.forFeature([
+			{ name: 'Property', schema: PropertySchema },
+			{ name: 'Member', schema: MemberSchema },
+		]),
+	],
+	controllers: [BatchController],
+	providers: [BatchService],
+})
+export class BatchModule {}
