@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { View } from '../../libs/dto/View/view.js';
-import { ViewInput } from '../../libs/dto/View/view.input.js';
-import { T } from '../../libs/types/common.js';
-import { OrdinaryInquiry } from '../../libs/dto/property/property.input.js';
-import { ViewGroup } from '../../libs/enums/view.enum.js';
-import { lookupVisit } from '../../libs/config.js';
-import { Properties } from '../../libs/dto/property/property.js';
+import { View } from '../../libs/dto/View/view';
+import { ViewInput } from '../../libs/dto/View/view.input';
+import { T } from '../../libs/types/common';
+import { OrdinaryInquiry } from '../../libs/dto/property/property.input';
+import { ViewGroup } from '../../libs/enums/view.enum';
+import { lookupVisit } from '../../libs/config';
+import { Properties } from '../../libs/dto/property/property';
 
 @Injectable()
 export class ViewService {

@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Member } from '../../nestar-api/src/libs/dto/member/member.js';
-import { Property } from '../../nestar-api/src/libs/dto/property/property.js';
-import { MemberStatus, MemberType } from '../../nestar-api/src/libs/enums/member.enum.js';
-import { PropertyStatus } from '../../nestar-api/src/libs/enums/property.enum.js';
+import { Member } from '../../nestar-api/src/libs/dto/member/member';
+import { Property } from '../../nestar-api/src/libs/dto/property/property';
+import { MemberStatus, MemberType } from '../../nestar-api/src/libs/enums/member.enum';
+import { PropertyStatus } from '../../nestar-api/src/libs/enums/property.enum';
 import { Model } from 'mongoose';
 
 @Injectable()

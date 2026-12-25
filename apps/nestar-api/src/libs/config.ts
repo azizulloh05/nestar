@@ -1,5 +1,5 @@
 import { ObjectId } from 'bson';
-import { T } from './types/common.js';
+import { T } from './types/common';
 import { v4 as uuidv4 } from 'uuid';
 import * as path from 'path';
 

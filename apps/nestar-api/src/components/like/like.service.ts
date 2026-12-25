@@ -1,14 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { Model, ObjectId } from 'mongoose';
-import { Like, MeLiked } from '../../libs/dto/like/like.js';
+import { Like, MeLiked } from '../../libs/dto/like/like';
 import { InjectModel } from '@nestjs/mongoose';
-import { LikeInput } from '../../libs/dto/like/like.input.js';
-import { T } from '../../libs/types/common.js';
-import { Message } from '../../libs/enums/common.enum.js';
-import { OrdinaryInquiry } from '../../libs/dto/property/property.input.js';
-import { Properties } from '../../libs/dto/property/property.js';
-import { LikeGroup } from '../../libs/enums/like.enum.js';
-import { lookupFavorite } from '../../libs/config.js';
+import { LikeInput } from '../../libs/dto/like/like.input';
+import { T } from '../../libs/types/common';
+import { Message } from '../../libs/enums/common.enum';
+import { OrdinaryInquiry } from '../../libs/dto/property/property.input';
+import { Properties } from '../../libs/dto/property/property';
+import { LikeGroup } from '../../libs/enums/like.enum';
+import { lookupFavorite } from '../../libs/config';
 
 @Injectable()
 export class LikeService {

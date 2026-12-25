@@ -2,17 +2,17 @@ import { BadRequestException, Injectable, InternalServerErrorException } from '@
 import { InjectModel } from '@nestjs/mongoose';
 import { privateDecrypt } from 'crypto';
 import { Model, ObjectId } from 'mongoose';
-import { Follower, Followers, Following, Followings } from '../../libs/dto/follow/follow.js';
-import { MemberService } from '../member/member.service.js';
-import { Direction, Message } from '../../libs/enums/common.enum.js';
-import { FollowInquiry } from '../../libs/dto/follow/follow.input.js';
-import { T } from '../../libs/types/common.js';
+import { Follower, Followers, Following, Followings } from '../../libs/dto/follow/follow';
+import { MemberService } from '../member/member.service';
+import { Direction, Message } from '../../libs/enums/common.enum';
+import { FollowInquiry } from '../../libs/dto/follow/follow.input';
+import { T } from '../../libs/types/common';
 import {
 	lookupAuthMemberFollowed,
 	lookupAuthMemberLiked,
 	lookupFollowerData,
 	lookupFollowingData,
-} from '../../libs/config.js';
+} from '../../libs/config';
 
 @Injectable()
 export class FollowService {
